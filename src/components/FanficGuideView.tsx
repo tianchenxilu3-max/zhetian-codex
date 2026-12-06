@@ -66,7 +66,7 @@ export function FanficGuideView({ onTogglePin, isPinned }: FanficGuideViewProps)
             onClick={() => setTab('myths')}
           >
             <CheckCircle2 size={15} />
-            <span>10 大云读者纠错清单</span>
+            <span>{LORE_MYTH_BUSTS.length} 大云读者纠错清单</span>
           </button>
           <button
             type="button"

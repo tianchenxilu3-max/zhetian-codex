@@ -12,7 +12,44 @@ import {
   Sun,
   Users,
 } from 'lucide-react'
+import { CHARACTERS } from '../data/characters'
+import {
+  BUTTERFLY_CASES,
+  LORE_MYTH_BUSTS,
+  OPENING_ARCHETYPES,
+  POISON_RULES,
+} from '../data/fanficGuide'
+import { HEROINES } from '../data/heroines'
+import { TIMELINE_NODES } from '../data/timeline'
+import {
+  ARTIFACT_TIERS,
+  COMMON_ARTIFACTS,
+  IMMORTAL_MEDICINES,
+  IMMORTAL_METALS,
+  MARKET_PRICES,
+  NINE_SECRETS,
+  PILLS_AND_HERBS,
+  SUTRAS,
+  WEAPONS,
+} from '../data/treasures'
 import type { ModuleId } from '../types/codex'
+
+const TREASURE_TOTAL =
+  MARKET_PRICES.length +
+  PILLS_AND_HERBS.length +
+  IMMORTAL_MEDICINES.length +
+  COMMON_ARTIFACTS.length +
+  WEAPONS.length +
+  NINE_SECRETS.length +
+  SUTRAS.length +
+  IMMORTAL_METALS.length +
+  ARTIFACT_TIERS.length
+
+const GUIDE_TOTAL =
+  OPENING_ARCHETYPES.length +
+  LORE_MYTH_BUSTS.length +
+  BUTTERFLY_CASES.length +
+  POISON_RULES.length
 
 interface SidebarProps {
   activeModule: ModuleId
@@ -33,13 +70,13 @@ const NAV_ITEMS: {
   count: string
   icon: typeof GitBranch
 }[] = [
-  { id: 'timeline', label: '双轨时间线', count: '15 节点', icon: GitBranch },
+  { id: 'timeline', label: '双轨时间线', count: `${TIMELINE_NODES.length} 节点`, icon: GitBranch },
   { id: 'geography', label: '交互地图与势力', count: '双地图', icon: MapIcon },
-  { id: 'treasures', label: '丹药法宝与物价', count: '换算器', icon: Sparkles },
-  { id: 'heroines', label: '红颜后宫专库', count: '31 女角', icon: Heart },
-  { id: 'characters', label: '全角色防 OOC', count: '55+ 人', icon: Users },
+  { id: 'treasures', label: '丹药法宝与物价', count: `${TREASURE_TOTAL} 条`, icon: Sparkles },
+  { id: 'heroines', label: '红颜后宫专库', count: `${HEROINES.length} 档女角`, icon: Heart },
+  { id: 'characters', label: '全角色防 OOC', count: `${CHARACTERS.length} 人物`, icon: Users },
   { id: 'cultivation', label: '修炼与进阶规则', count: '八禁/劫', icon: Layers },
-  { id: 'guide', label: '后宫与龙空指南', count: '31 锦囊', icon: BookOpen },
+  { id: 'guide', label: '后宫与龙空指南', count: `${GUIDE_TOTAL} 锦囊`, icon: BookOpen },
 ]
 
 export function Sidebar({

@@ -254,7 +254,7 @@ const ALL_HITS: SearchHit[] = [
   })),
 ]
 
-export function searchCodex(query: string, limit = 30): SearchHit[] {
+export function searchCodex(query: string, limit = 40): SearchHit[] {
   const clean = query.trim().toLowerCase()
   if (!clean) {
     return ALL_HITS.slice(0, 14)

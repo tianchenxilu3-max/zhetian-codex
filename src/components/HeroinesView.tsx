@@ -14,12 +14,15 @@ const ROUTE_FILTERS: ('全部' | HeroineEntry['routeType'])[] = [
 
 const REGION_FILTERS: ('全部' | RegionTag)[] = [
   '全部',
+  '地球',
   '东荒南域',
   '东荒北域',
   '东荒中域',
   '中州',
+  '北原',
   '南岭',
   '紫微古星',
+  '永恒星域',
   '星空古路',
   '生命禁区',
   '宇宙全局',
@@ -71,9 +74,11 @@ export function HeroinesView({
   return (
     <div>
       <header className="page-header">
-        <h1 className="page-title">红颜与后宫专库（全《遮天》31 位知名女性角色全收录）</h1>
+        <h1 className="page-title">
+          红颜与后宫专库（{HEROINES.length} 组独立建档 · 覆盖 50+ 位知名女角）
+        </h1>
         <p className="page-subtitle">
-          专为后宫流同人作者梳理：按<strong>感情归属与攻略难度</strong>精细分档，每张档案均附带外貌描写关键词、附带嫁妆资源、精准出场地域章节、攻略破局点与修罗场化学反应。点击「收入后宫规划」即可一键加入右侧写作板！
+          专为后宫流同人作者全面扩充：涵盖东荒圣女、世家明珠、中州皇女、太古皇女、域外神女与女帝至尊（补齐瑶池王母、青诗仙子、梵仙、道一、蓝魔古琳、万初/大衍/天璇/北原冰神宫圣女、不死天后、叶倾仙等全线女角）。每张档案均附外貌词库、嫁妆资源、攻略破局点与修罗场定位。
         </p>
       </header>
 
@@ -81,9 +86,14 @@ export function HeroinesView({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ fontSize: 13, color: 'var(--c-text-2)' }}>
             <strong style={{ color: 'var(--c-accent)' }}>后宫流黄金配置推荐：</strong>
-            前期南域收【秦瑶 + 薇薇 + 颜如玉 + 姚曦】→ 北域圣城收【安妙依 + 紫霞（先天道胎）+ 瑶池圣女/女圣灵 + 姜采萱/姜婷婷】→ 中州南岭收【夏九幽（盖九幽传人）+ 夏一琳 + 齐祸水】→ 太古与星海收【火麟儿 + 神蚕公主 + 万龙龙女 + 伊轻舞】！
+            前期南域收【秦瑶 + 薇薇 + 颜如玉 + 姚曦 + 万初/大衍圣女】→ 北域圣城收【安妙依 + 紫霞（先天道胎）+ 瑶池圣女/女圣灵 + 姜采萱/姬碧月】→ 中州北原收【夏九幽 + 夏一琳 + 齐祸水 + 青诗仙子】→ 太古星海收【火麟儿 + 神蚕公主 + 万龙龙女 + 伊轻舞 + 梵仙】！
           </div>
-          <span className="tag tag-danger">当前写作板已收：{haremCount} 位红颜</span>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="tag">
+              当前显示 {filtered.length} / {HEROINES.length} 组
+            </span>
+            <span className="tag tag-danger">写作板已收：{haremCount} 位红颜</span>
+          </div>
         </div>
       </div>
 

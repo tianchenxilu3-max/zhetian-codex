@@ -6,6 +6,7 @@ import {
   FlaskConical,
   Gem,
   Pin,
+  Search,
   Sparkles,
   Sword,
 } from 'lucide-react'
@@ -23,7 +24,7 @@ import {
   SUTRAS,
   WEAPONS,
 } from '../data/treasures'
-import type { PillAndHerbEntry, PinnedNote, PriceItem } from '../types/codex'
+import type { PillAndHerbEntry, PinnedNote, PriceItem, WeaponEntry } from '../types/codex'
 
 type TreasureTab = 'prices' | 'pills' | 'artifacts' | 'nine' | 'sutras' | 'metals'
 
@@ -36,6 +37,8 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
   const [tab, setTab] = useState<TreasureTab>('prices')
   const [priceCat, setPriceCat] = useState<'全部' | PriceItem['category']>('全部')
   const [pillCat, setPillCat] = useState<'全部' | PillAndHerbEntry['category']>('全部')
+  const [weaponCat, setWeaponCat] = useState<'全部' | WeaponEntry['category']>('全部')
+  const [kw, setKw] = useState('')
 
   // 源币物价与购买力计算器
   const [calcAmount, setCalcAmount] = useState('1')
@@ -61,7 +64,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
         '化龙 / 圣地长老级身家！可买化龙重器、高阶破境丹、赌地字号奇石园、反复乘坐跨大域域门！'
     } else if (pure >= 500) {
       tierDesc =
-        '道宫 / 四极精英级财力！可买千年灵药、道宫神兵（如离火神炉同档）、乘坐东荒跨域域门或在圣城酒楼豪掷请客！'
+        '道宫 / 四极精英级财力！可买千年灵药、高阶道宫或初阶四极神兵、乘坐东荒跨域域门或在圣城酒楼豪掷请客！'
     } else if (pure >= 30) {
       tierDesc =
         '轮海巅峰 / 洞天核心级财力！可买玉蛇兰、赤血宝丹、高阶灵器或去圣城外围石坊小赌怡情。'
@@ -70,22 +73,91 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
     return { pure, normal, god, tierDesc }
   }, [calcAmount, calcUnit])
 
+  const q = kw.trim().toLowerCase()
+
   const filteredPrices = useMemo(() => {
-    if (priceCat === '全部') return MARKET_PRICES
-    return MARKET_PRICES.filter((p) => p.category === priceCat)
-  }, [priceCat])
+    return MARKET_PRICES.filter((p) => {
+      if (priceCat !== '全部' && p.category !== priceCat) return false
+      if (!q) return true
+      return (
+        p.item.toLowerCase().includes(q) ||
+        p.note.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.pricePureSource.toLowerCase().includes(q)
+      )
+    })
+  }, [priceCat, q])
 
   const filteredPills = useMemo(() => {
-    if (pillCat === '全部') return PILLS_AND_HERBS
-    return PILLS_AND_HERBS.filter((p) => p.category === pillCat)
-  }, [pillCat])
+    return PILLS_AND_HERBS.filter((p) => {
+      if (pillCat !== '全部' && p.category !== pillCat) return false
+      if (!q) return true
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.effect.toLowerCase().includes(q) ||
+        p.appearance.toLowerCase().includes(q) ||
+        p.whereToGet.toLowerCase().includes(q) ||
+        p.realmUse.toLowerCase().includes(q)
+      )
+    })
+  }, [pillCat, q])
+
+  const filteredImmortalMeds = useMemo(() => {
+    if (!q) return IMMORTAL_MEDICINES
+    return IMMORTAL_MEDICINES.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.location.toLowerCase().includes(q) ||
+        m.form.toLowerCase().includes(q) ||
+        m.effect.toLowerCase().includes(q) ||
+        m.relatedFigures.toLowerCase().includes(q),
+    )
+  }, [q])
+
+  const filteredCommonArtifacts = useMemo(() => {
+    if (!q) return COMMON_ARTIFACTS
+    return COMMON_ARTIFACTS.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.tier.toLowerCase().includes(q) ||
+        a.origin.toLowerCase().includes(q) ||
+        a.effect.toLowerCase().includes(q) ||
+        a.writerTips.toLowerCase().includes(q),
+    )
+  }, [q])
+
+  const filteredWeapons = useMemo(() => {
+    return WEAPONS.filter((w) => {
+      if (weaponCat !== '全部' && w.category !== weaponCat) return false
+      if (!q) return true
+      return (
+        w.name.toLowerCase().includes(q) ||
+        w.owner.toLowerCase().includes(q) ||
+        w.material.toLowerCase().includes(q) ||
+        w.features.toLowerCase().includes(q) ||
+        w.category.toLowerCase().includes(q)
+      )
+    })
+  }, [weaponCat, q])
+
+  const filteredSutras = useMemo(() => {
+    if (!q) return SUTRAS
+    return SUTRAS.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.creator.toLowerCase().includes(q) ||
+        s.ownerFaction.toLowerCase().includes(q) ||
+        s.bestRealm.toLowerCase().includes(q) ||
+        s.specialty.toLowerCase().includes(q),
+    )
+  }, [q])
 
   return (
     <div>
       <header className="page-header">
         <h1 className="page-title">丹药、灵药、法宝十阶与全时期源币物价宝库</h1>
         <p className="page-subtitle">
-          彻底解决「买东西不知道花多少源、丹药灵药法宝叫什么名」的卡文痛点！内置<strong>实时源币物价换算器</strong>、21 项北斗明码标价表、全档位丹药/灵药/进化液、法宝十级阶梯及神话九秘帝经全录。
+          全面补全写作刚需：内置<strong>实时源币换算器</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药进化液、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶重宝、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、法宝十阶、神话九秘与 {SUTRAS.length} 部古皇帝经。
         </p>
       </header>
 
@@ -97,7 +169,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('prices')}
           >
             <Coins size={15} />
-            <span>源币物价 &amp; 换算器</span>
+            <span>源币物价 ({MARKET_PRICES.length})</span>
           </button>
           <button
             type="button"
@@ -105,7 +177,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('pills')}
           >
             <FlaskConical size={15} />
-            <span>丹药、灵药与不死药</span>
+            <span>丹药与不死药 ({PILLS_AND_HERBS.length + IMMORTAL_MEDICINES.length})</span>
           </button>
           <button
             type="button"
@@ -113,7 +185,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('artifacts')}
           >
             <Sword size={15} />
-            <span>法宝十阶 &amp; 帝兵奇物</span>
+            <span>法宝与帝兵 ({COMMON_ARTIFACTS.length + WEAPONS.length})</span>
           </button>
           <button
             type="button"
@@ -121,7 +193,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('nine')}
           >
             <Sparkles size={15} />
-            <span>神话九秘九宫格</span>
+            <span>神话九秘 (9)</span>
           </button>
           <button
             type="button"
@@ -129,7 +201,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('sutras')}
           >
             <BookMarked size={15} />
-            <span>古皇帝经与最强秘境</span>
+            <span>古皇帝经 ({SUTRAS.length})</span>
           </button>
           <button
             type="button"
@@ -137,8 +209,19 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             onClick={() => setTab('metals')}
           >
             <Gem size={15} />
-            <span>九大仙金 &amp; 火域九层</span>
+            <span>仙金 &amp; 火域</span>
           </button>
+        </div>
+
+        <div className="search-field-wrap">
+          <Search size={15} />
+          <input
+            type="text"
+            className="inline-input"
+            value={kw}
+            onChange={(e) => setKw(e.target.value)}
+            placeholder="在当前分栏搜丹药、帝兵、物价或材质…"
+          />
         </div>
       </div>
 
@@ -214,7 +297,9 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
 
           <h2 className="section-heading" style={{ marginTop: 0 }}>
             <Coins size={19} color="var(--c-accent)" />
-            <span>北斗修仙界实战购物物价对照表（写买宝/赌石/坐域门直接照抄）</span>
+            <span>
+              北斗修仙界实战购物物价对照表（当前显示 {filteredPrices.length} / {MARKET_PRICES.length} 项）
+            </span>
           </h2>
 
           <div className="toolbar-row" style={{ marginBottom: 14 }}>
@@ -380,10 +465,12 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
 
           <h2 className="section-heading">
             <Sparkles size={19} color="var(--c-accent)" />
-            <span>宇宙唯一 · 不死神药（大帝延命第二世至宝）全汇总</span>
+            <span>
+              宇宙唯一 · 不死神药全录（当前显示 {filteredImmortalMeds.length} / {IMMORTAL_MEDICINES.length} 株 · 大帝延命第二世至宝）
+            </span>
           </h2>
           <div className="grid-2">
-            {IMMORTAL_MEDICINES.map((med) => (
+            {filteredImmortalMeds.map((med) => (
               <article key={med.name} className="card">
                 <div className="card-header">
                   <div>
@@ -412,52 +499,58 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
 
       {tab === 'artifacts' && (
         <div>
-          <h2 className="section-heading" style={{ marginTop: 0 }}>
-            <Sword size={19} color="var(--c-accent)" />
-            <span>一、《遮天》法宝兵器完整十级阶梯与参考估价</span>
-          </h2>
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>阶位</th>
-                  <th>法宝层级名称</th>
-                  <th>对应境界</th>
-                  <th>常见炼制材质</th>
-                  <th>参考物价</th>
-                  <th>威能特征与代表</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ARTIFACT_TIERS.map((t) => (
-                  <tr key={t.level}>
-                    <td className="mono" style={{ fontWeight: 700, color: 'var(--c-accent)' }}>
-                      T{t.level}
-                    </td>
-                    <td style={{ fontWeight: 700, color: 'var(--c-text)' }}>{t.name}</td>
-                    <td>{t.realmMatch}</td>
-                    <td>{t.material}</td>
-                    <td className="mono" style={{ color: 'var(--c-jade)', fontWeight: 600 }}>
-                      {t.priceRange}
-                    </td>
-                    <td>
-                      <div>{t.features}</div>
-                      <div style={{ fontSize: 12, color: 'var(--c-text-3)', marginTop: 4 }}>
-                        例：{t.examples}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {!q && (
+            <>
+              <h2 className="section-heading" style={{ marginTop: 0 }}>
+                <Sword size={19} color="var(--c-accent)" />
+                <span>一、《遮天》法宝兵器完整十级阶梯与参考估价</span>
+              </h2>
+              <div className="data-table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>阶位</th>
+                      <th>法宝层级名称</th>
+                      <th>对应境界</th>
+                      <th>常见炼制材质</th>
+                      <th>参考物价</th>
+                      <th>威能特征与代表</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ARTIFACT_TIERS.map((t) => (
+                      <tr key={t.level}>
+                        <td className="mono" style={{ fontWeight: 700, color: 'var(--c-accent)' }}>
+                          T{t.level}
+                        </td>
+                        <td style={{ fontWeight: 700, color: 'var(--c-text)' }}>{t.name}</td>
+                        <td>{t.realmMatch}</td>
+                        <td>{t.material}</td>
+                        <td className="mono" style={{ color: 'var(--c-jade)', fontWeight: 600 }}>
+                          {t.priceRange}
+                        </td>
+                        <td>
+                          <div>{t.features}</div>
+                          <div style={{ fontSize: 12, color: 'var(--c-text-3)', marginTop: 4 }}>
+                            例：{t.examples}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
 
           <h2 className="section-heading">
             <Sparkles size={19} color="var(--c-accent)" />
-            <span>二、前中期高频实用法宝与奇物图鉴（日常打架/夺宝/跑路必备）</span>
+            <span>
+              二、前中期高频实用法宝与奇物图鉴（当前显示 {filteredCommonArtifacts.length} / {COMMON_ARTIFACTS.length} 件）
+            </span>
           </h2>
           <div className="grid-2">
-            {COMMON_ARTIFACTS.map((a) => {
+            {filteredCommonArtifacts.map((a) => {
               const pinId = `art-${a.id}`
               const pinned = isPinned(pinId)
               return (
@@ -505,10 +598,27 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
 
           <h2 className="section-heading">
             <Sword size={19} color="var(--c-danger)" />
-            <span>三、极道帝兵、太古古皇兵与真仙器名录</span>
+            <span>
+              三、极道帝兵、太古古皇兵与真仙器全录（当前显示 {filteredWeapons.length} / {WEAPONS.length} 件）
+            </span>
           </h2>
+          <div className="toolbar-row" style={{ marginBottom: 14 }}>
+            <div className="pill-group" aria-label="按兵器阵营筛选">
+              {(['全部', '人族极道帝兵', '太古古皇兵', '仙器与奇兵'] as const).map((wc) => (
+                <button
+                  key={wc}
+                  type="button"
+                  className={`pill-btn ${weaponCat === wc ? 'active' : ''}`}
+                  style={{ minHeight: 32, padding: '4px 10px', fontSize: 12 }}
+                  onClick={() => setWeaponCat(wc)}
+                >
+                  {wc}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="grid-2">
-            {WEAPONS.map((wp) => {
+            {filteredWeapons.map((wp) => {
               const pinId = `wp-${wp.id}`
               const pinned = isPinned(pinId)
               return (
@@ -652,7 +762,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
           </div>
 
           <div className="grid-2">
-            {SUTRAS.map((s) => {
+            {filteredSutras.map((s) => {
               const pinId = `sut-${s.id}`
               const pinned = isPinned(pinId)
               return (
