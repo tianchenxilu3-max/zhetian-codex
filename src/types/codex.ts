@@ -1,0 +1,394 @@
+export type ModuleId =
+  | 'timeline'
+  | 'geography'
+  | 'cultivation'
+  | 'treasures'
+  | 'heroines'
+  | 'characters'
+  | 'guide'
+
+export type RegionTag =
+  | '地球'
+  | '东荒南域'
+  | '东荒北域'
+  | '东荒中域'
+  | '中州'
+  | '北原'
+  | '西漠'
+  | '南岭'
+  | '生命禁区'
+  | '紫微古星'
+  | '永恒星域'
+  | '星空古路'
+  | '宇宙全局'
+
+export interface ParallelEvent {
+  region: RegionTag
+  title: string
+  detail: string
+  keyFigures: string[]
+}
+
+export interface TimelineNode {
+  id: string
+  order: number
+  phase: '远古纪元' | '东荒崛起' | '北域中州' | '星海古路' | '帝路终战'
+  title: string
+  chapterRange: string
+  timeAnchor: string
+  yeFanAge: string
+  yeFanRealm: string
+  yeFanLocation: RegionTag
+  worldPowerCeiling: string
+  summary: string
+  mainEvents: string[]
+  parallelEvents: ParallelEvent[]
+  opportunities: string[]
+  butterflyWarnings: string[]
+  relatedRegions: RegionTag[]
+  tags: string[]
+}
+
+export interface FactionInfo {
+  id: string
+  name: string
+  region: RegionTag
+  category:
+    | '荒古世家'
+    | '东荒圣地'
+    | '洞天与大寇'
+    | '不朽皇朝'
+    | '中州大教'
+    | '北原西漠南岭'
+    | '太古皇族'
+    | '域外势力'
+  imperialWeapon: string
+  sutra: string
+  founderOrPatriarch: string
+  keyCharacters: string[]
+  powerLevel: string
+  stanceToYeFan: string
+  description: string
+  writerTips: string
+}
+
+export interface ForbiddenZone {
+  id: string
+  name: string
+  location: string
+  masters: string[]
+  dangerLevel: '极危 · 至尊沉睡' | '绝命 · 岁月杀场' | '诡谲 · 皇道杀阵'
+  rulesAndTraits: string
+  treasuresInside: string
+  plotNodes: string
+  writerTips: string
+}
+
+export interface StarDomain {
+  id: string
+  name: string
+  regionTag: RegionTag
+  overview: string
+  geographyFeatures: string
+  keyLocations: string[]
+  activeChapters: string
+  suitableFor: string
+}
+
+export interface MapLandmark {
+  id: string
+  name: string
+  region: RegionTag
+  layer: 'sect' | 'forbidden' | 'loot' | 'heroine'
+  x: number
+  y: number
+  yeFanStep?: number
+  chapters: string
+  danger: string
+  highlights: string
+  treasures: string
+  heroinesNearby: string
+  travelNote: string
+}
+
+export interface StarMapNode {
+  id: string
+  name: string
+  subtitle: string
+  region: RegionTag
+  x: number
+  y: number
+  portalMethod: string
+  chapters: string
+  powerLevel: string
+  keyFactions: string
+  treasures: string
+  heroines: string
+  overview: string
+}
+
+export interface RealmStage {
+  id: string
+  order: number
+  secretRealm: '轮海秘境' | '道宫秘境' | '四极秘境' | '化龙秘境' | '仙台秘境'
+  name: string
+  subLevels: string
+  bodyPart: string
+  lifespan: string
+  combatScale: string
+  breakthroughKey: string
+  representatives: string
+  writerNote: string
+}
+
+export interface EraPowerRow {
+  era: string
+  chapters: string
+  walkingBoss: string
+  youngGenius: string
+  topDeterrent: string
+  note: string
+}
+
+export interface PhysiqueEntry {
+  id: string
+  name: string
+  category: '人族至强体质' | '人族特殊体质' | '妖族与太古血脉' | '经典轮海/道宫异象'
+  tier: '顶级' | '一流' | '异象'
+  traits: string
+  weaknessOrCurse: string
+  representatives: string[]
+  writerTips: string
+}
+
+export interface WorldMechanicEntry {
+  id: string
+  category: '战力极限（八禁/神禁）' | '天劫与雷液' | '长生与活出多世' | '源术赌石与切石' | '域门与星际交通' | '修仙社会与称谓'
+  title: string
+  summary: string
+  details: string[]
+  writerUse: string
+}
+
+export interface NineSecretEntry {
+  id: string
+  word: string
+  name: string
+  creator: string
+  domain: string
+  effect: string
+  canonLocation: string
+  canonChapter: string
+  snatchDifficulty: '低（早期可谋划）' | '中（需实力或契机）' | '高（重重因果/后期）'
+  writerTips: string
+}
+
+export interface SutraEntry {
+  id: string
+  name: string
+  creator: string
+  ownerFaction: string
+  bestRealm: string
+  specialty: string
+  riskOrLimit: string
+}
+
+export interface WeaponEntry {
+  id: string
+  name: string
+  owner: string
+  material: string
+  category: '人族极道帝兵' | '太古古皇兵' | '仙器与奇兵'
+  features: string
+}
+
+export interface ArtifactTier {
+  level: number
+  name: string
+  realmMatch: string
+  material: string
+  priceRange: string
+  examples: string
+  features: string
+}
+
+export interface CommonArtifactEntry {
+  id: string
+  name: string
+  tier: string
+  origin: string
+  effect: string
+  estimatedPrice: string
+  writerTips: string
+}
+
+export interface PillAndHerbEntry {
+  id: string
+  name: string
+  category: '灵液与日常丹药' | '破境高阶宝丹' | '普通灵药与药王' | '半神药与圣药' | '域外科技进化液'
+  realmUse: string
+  appearance: string
+  effect: string
+  estimatedPrice: string
+  whereToGet: string
+}
+
+export interface PriceItem {
+  category: '日常消费与情报' | '丹药与灵药' | '法宝与神料' | '赌石与服务' | '战略重宝'
+  item: string
+  pricePureSource: string
+  priceGodSource: string
+  note: string
+}
+
+export interface ImmortalMetal {
+  name: string
+  colorTrait: string
+  attribute: string
+  famousWeapons: string
+  canonStatus: '原著明写七大仙金' | '三部曲/读者补全探讨'
+}
+
+export interface ImmortalMedicine {
+  name: string
+  form: string
+  location: string
+  effect: string
+  relatedFigures: string
+}
+
+export interface FireLayer {
+  layer: number
+  color: string
+  dangerThreshold: string
+  usage: string
+}
+
+export interface SourceTier {
+  tier: string
+  ratio: string
+  appearance: string
+  usage: string
+}
+
+export interface HeroineEntry {
+  id: string
+  name: string
+  title: string
+  region: RegionTag
+  faction: string
+  firstAppear: string
+  routeType:
+    | '感情空白 · 强推女主'
+    | '意难平必救 · 高人气'
+    | '改命/敌转友 · 戏剧张力'
+    | '原著官配/高因果 · 慎衡'
+    | '殿堂大帝 · 极高门槛'
+  personalityTags: string[]
+  appearanceKeywords: string
+  physiqueAndDowry: string
+  canonFate: string
+  conquestHook: string
+  haremChemistry: string
+}
+
+export interface CharacterEntry {
+  id: string
+  name: string
+  aliases: string
+  faction:
+    | '主角核心团'
+    | '弟子与后代'
+    | '地球故人与燕国'
+    | '人族守护大佬'
+    | '东荒与五域天骄'
+    | '域外与古路强者'
+    | '太古万族'
+    | '大帝与禁区至尊'
+  firstAppear: string
+  region: RegionTag
+  physiqueOrPath: string
+  appearanceAndVibe: string
+  catchphrases: string[]
+  personalityCore: string
+  arcSummary: string
+  antiOocTips: string
+}
+
+export interface OpeningArchetype {
+  id: string
+  name: string
+  startPoint: string
+  pros: string[]
+  cons: string[]
+  bestFor: string
+  keyAdvice: string
+}
+
+export interface LoreMythBust {
+  id: string
+  topic: string
+  wrongClaim: string
+  canonFact: string
+  sourceNote: string
+}
+
+export interface ButterflyCase {
+  id: string
+  action: string
+  shortTermImpact: string
+  chainReaction: string
+  handlingAdvice: string
+}
+
+export interface PoisonRule {
+  id: string
+  title: string
+  category: '后宫流高分心法' | '龙空雷区' | '战力与设定' | '人物与感情'
+  whyReadersHate: string
+  betterApproach: string
+}
+
+export interface LexiconGroup {
+  category: string
+  items: { phrase: string; usage: string }[]
+}
+
+export interface PinnedNote {
+  id: string
+  sourceModule: ModuleId
+  title: string
+  subtitle: string
+  snippet: string
+  pinnedAt: number
+}
+
+export interface HaremPlanItem {
+  heroineId: string
+  name: string
+  region: RegionTag
+  routeType: string
+  stageNote: string
+}
+
+export interface WriterProjectState {
+  protagonistName: string
+  originRegion: RegionTag
+  currentTimelineId: string
+  currentRealm: string
+  goldenFinger: string
+  outlineNotes: string
+  pinned: PinnedNote[]
+  haremRoster: HaremPlanItem[]
+}
+
+export interface SearchHit {
+  id: string
+  module: ModuleId
+  moduleLabel: string
+  title: string
+  subtitle: string
+  snippet: string
+  tags: string[]
+  targetItemId?: string
+}
