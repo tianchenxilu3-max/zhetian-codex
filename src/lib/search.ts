@@ -1,3 +1,4 @@
+import { CHAPTER_ARCS } from '../data/chapterIndex'
 import { CHARACTERS } from '../data/characters'
 import { PHYSIQUES, REALM_STAGES, WORLD_MECHANICS } from '../data/cultivation'
 import {
@@ -7,11 +8,13 @@ import {
   POISON_RULES,
 } from '../data/fanficGuide'
 import { FACTIONS, FORBIDDEN_ZONES, STAR_DOMAINS } from '../data/geography'
+import { REGRET_FIXES, SNATCH_LOOTS, STONE_GAMBLING_RECORDS } from '../data/godView'
 import { HEROINES } from '../data/heroines'
 import { BEIDOU_LANDMARKS, STAR_MAP_NODES } from '../data/maps'
 import { TIMELINE_NODES } from '../data/timeline'
 import {
   ARTIFACT_TIERS,
+  COMBAT_ARTS,
   COMMON_ARTIFACTS,
   IMMORTAL_MEDICINES,
   IMMORTAL_METALS,
@@ -24,6 +27,51 @@ import {
 import type { SearchHit } from '../types/codex'
 
 const ALL_HITS: SearchHit[] = [
+  ...REGRET_FIXES.map((r) => ({
+    id: `reg-${r.id}`,
+    module: 'godview' as const,
+    moduleLabel: '遗憾救赎',
+    title: r.title,
+    subtitle: `${r.targetCharacters} · ${r.canonChapter}`,
+    snippet: `${r.canonTragedy} 介入：${r.bestInterventionWindow} 方案：${r.rescuePlan}`,
+    tags: ['意难平', '遗憾', r.category, r.location],
+  })),
+  ...SNATCH_LOOTS.map((l) => ({
+    id: `loot-${l.id}`,
+    module: 'godview' as const,
+    moduleLabel: '先手截胡',
+    title: l.name,
+    subtitle: `${l.canonChapter} · ${l.location}（${l.conflictLevel}）`,
+    snippet: `${l.exactPlace} ${l.originalStatus} ${l.godViewStrategy}`,
+    tags: ['截胡', '上帝视角', '宝物', l.location, l.category],
+  })),
+  ...STONE_GAMBLING_RECORDS.map((g) => ({
+    id: `gmb-${g.id}`,
+    module: 'godview' as const,
+    moduleLabel: '圣城赌石',
+    title: `${g.stoneGarden} · ${g.canonChapter}`,
+    subtitle: `切出：${g.cutResult}`,
+    snippet: `外观：${g.stoneAppearance} 策略：${g.fanficUse}`,
+    tags: ['赌石', '切石', '圣城', '石坊'],
+  })),
+  ...CHAPTER_ARCS.map((a) => ({
+    id: `arc-${a.id}`,
+    module: 'godview' as const,
+    moduleLabel: '1822章索引',
+    title: `${a.chapterRange} ${a.title}`,
+    subtitle: `${a.mainRegion} · ${a.yeFanRealm}`,
+    snippet: `${a.exactAnchors.join(' ')} 红颜：${a.debutHeroines.join('、')} 人物：${a.debutCharacters.join('、')} 宝物：${a.keyTreasuresAndArts.join('、')}`,
+    tags: ['章节', '目录', a.mainRegion],
+  })),
+  ...COMBAT_ARTS.map((ca) => ({
+    id: `ca-${ca.id}`,
+    module: 'treasures' as const,
+    moduleLabel: '帝术杀阵',
+    title: ca.name,
+    subtitle: `${ca.category} · ${ca.creatorOrOrigin}（${ca.canonChapter}）`,
+    snippet: `${ca.effectAndScale} 获取：${ca.howToObtain}`,
+    tags: ['秘术', '帝术', '杀阵', ca.category],
+  })),
   ...HEROINES.map((h) => ({
     id: `hr-${h.id}`,
     module: 'heroines' as const,

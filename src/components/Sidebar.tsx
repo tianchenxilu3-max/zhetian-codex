@@ -3,6 +3,7 @@ import {
   Compass,
   GitBranch,
   Heart,
+  HeartHandshake,
   Layers,
   Map as MapIcon,
   Moon,
@@ -12,6 +13,7 @@ import {
   Sun,
   Users,
 } from 'lucide-react'
+import { CHAPTER_ARCS } from '../data/chapterIndex'
 import { CHARACTERS } from '../data/characters'
 import {
   BUTTERFLY_CASES,
@@ -19,10 +21,12 @@ import {
   OPENING_ARCHETYPES,
   POISON_RULES,
 } from '../data/fanficGuide'
+import { REGRET_FIXES, SNATCH_LOOTS, STONE_GAMBLING_RECORDS } from '../data/godView'
 import { HEROINES } from '../data/heroines'
 import { TIMELINE_NODES } from '../data/timeline'
 import {
   ARTIFACT_TIERS,
+  COMBAT_ARTS,
   COMMON_ARTIFACTS,
   IMMORTAL_MEDICINES,
   IMMORTAL_METALS,
@@ -34,6 +38,12 @@ import {
 } from '../data/treasures'
 import type { ModuleId } from '../types/codex'
 
+const GODVIEW_TOTAL =
+  REGRET_FIXES.length +
+  SNATCH_LOOTS.length +
+  STONE_GAMBLING_RECORDS.length +
+  CHAPTER_ARCS.length
+
 const TREASURE_TOTAL =
   MARKET_PRICES.length +
   PILLS_AND_HERBS.length +
@@ -41,6 +51,7 @@ const TREASURE_TOTAL =
   COMMON_ARTIFACTS.length +
   WEAPONS.length +
   NINE_SECRETS.length +
+  COMBAT_ARTS.length +
   SUTRAS.length +
   IMMORTAL_METALS.length +
   ARTIFACT_TIERS.length
@@ -71,8 +82,9 @@ const NAV_ITEMS: {
   icon: typeof GitBranch
 }[] = [
   { id: 'timeline', label: '双轨时间线', count: `${TIMELINE_NODES.length} 节点`, icon: GitBranch },
+  { id: 'godview', label: '遗憾截胡 & 章回', count: `${GODVIEW_TOTAL} 项`, icon: HeartHandshake },
   { id: 'geography', label: '交互地图与势力', count: '双地图', icon: MapIcon },
-  { id: 'treasures', label: '丹药法宝与物价', count: `${TREASURE_TOTAL} 条`, icon: Sparkles },
+  { id: 'treasures', label: '丹药法宝与秘术', count: `${TREASURE_TOTAL} 条`, icon: Sparkles },
   { id: 'heroines', label: '红颜后宫专库', count: `${HEROINES.length} 档女角`, icon: Heart },
   { id: 'characters', label: '全角色防 OOC', count: `${CHARACTERS.length} 人物`, icon: Users },
   { id: 'cultivation', label: '修炼与进阶规则', count: '八禁/劫', icon: Layers },
@@ -125,7 +137,7 @@ export function Sidebar({
         </button>
 
         <nav className="nav-list" aria-label="资料模块">
-          <div className="nav-section-label">核心卷宗（7 大专题）</div>
+          <div className="nav-section-label">核心卷宗（8 大专题）</div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const isActive = activeModule === item.id

@@ -1,5 +1,6 @@
 export type ModuleId =
   | 'timeline'
+  | 'godview'
   | 'geography'
   | 'cultivation'
   | 'treasures'
@@ -391,4 +392,73 @@ export interface SearchHit {
   snippet: string
   tags: string[]
   targetItemId?: string
+}
+
+export interface RegretFixEntry {
+  id: string
+  category: '红颜意难平（必救女主）' | '英烈与挚友意难平' | '故人与宿命遗憾'
+  title: string
+  targetCharacters: string
+  canonChapter: string
+  location: RegionTag
+  canonTragedy: string
+  rootCause: string
+  bestInterventionWindow: string
+  rescuePlan: string
+  butterflyWarning: string
+}
+
+export interface SnatchLootEntry {
+  id: string
+  name: string
+  category: '无主宝物/神药' | '功法秘术/传承' | '炼器神料/法宝' | '秘境/科技机缘'
+  conflictLevel:
+    | '完全无主 · 闭眼先拿'
+    | '抢反派的 · 爽感拉满'
+    | '共享不冲突 · 不坑叶凡'
+    | '高危截胡 · 须控因果'
+  canonChapter: string
+  location: RegionTag
+  exactPlace: string
+  originalStatus: string
+  minRequirement: string
+  godViewStrategy: string
+}
+
+export interface StoneGamblingEntry {
+  id: string
+  stoneGarden: string
+  canonChapter: string
+  stoneAppearance: string
+  cutResult: string
+  buyPrice: string
+  trueValue: string
+  canonWinner: string
+  fanficUse: string
+}
+
+export interface ChapterArcEntry {
+  id: string
+  volumeNo: number
+  title: string
+  chapterRange: string
+  yeFanRealm: string
+  yeFanAge: string
+  mainRegion: RegionTag
+  exactAnchors: string[]
+  debutCharacters: string[]
+  debutHeroines: string[]
+  keyTreasuresAndArts: string[]
+  summary: string
+}
+
+export interface CombatArtEntry {
+  id: string
+  name: string
+  category: '人族古印与拳术' | '大帝禁忌帝术' | '道佛圣术与皇术' | '绝世古杀阵与源阵'
+  creatorOrOrigin: string
+  canonChapter: string
+  effectAndScale: string
+  howToObtain: string
+  writingCue: string
 }

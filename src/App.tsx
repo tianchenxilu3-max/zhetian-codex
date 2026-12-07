@@ -4,6 +4,7 @@ import { CharactersView } from './components/CharactersView'
 import { CultivationView } from './components/CultivationView'
 import { FanficGuideView } from './components/FanficGuideView'
 import { GeographyView } from './components/GeographyView'
+import { GodViewView } from './components/GodViewView'
 import { HeroinesView } from './components/HeroinesView'
 import { SearchModal } from './components/SearchModal'
 import { Sidebar } from './components/Sidebar'
@@ -197,6 +198,9 @@ export function App() {
               isPinned={isPinned}
               initialRegion={writerState.originRegion}
             />
+          )}
+          {activeModule === 'godview' && (
+            <GodViewView onTogglePin={handleTogglePin} isPinned={isPinned} />
           )}
           {activeModule === 'geography' && (
             <GeographyView onTogglePin={handleTogglePin} isPinned={isPinned} />

@@ -26,7 +26,7 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
     }
   }, [open, onClose])
 
-  const hits = useMemo(() => searchCodex(query, 28), [query])
+  const hits = useMemo(() => searchCodex(query, 40), [query])
 
   if (!open) return null
 
@@ -49,7 +49,7 @@ export function SearchModal({ open, onClose, onSelectHit }: SearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜时间节点、章节、地名、九秘、人物、误区… 例如：紫山 / 皆字秘 / 神源 / 姜太虚"
+            placeholder="搜章回号、意难平、截胡宝物、赌石、帝术、红颜或角色… 例如：374 / 仙玲珑 / 秦瑶 / 抱山印 / 紫微"
           />
           <button
             type="button"

@@ -13,6 +13,7 @@ import {
 import { useMemo, useState } from 'react'
 import {
   ARTIFACT_TIERS,
+  COMBAT_ARTS,
   COMMON_ARTIFACTS,
   FIRE_LAYERS,
   IMMORTAL_MEDICINES,
@@ -24,9 +25,15 @@ import {
   SUTRAS,
   WEAPONS,
 } from '../data/treasures'
-import type { PillAndHerbEntry, PinnedNote, PriceItem, WeaponEntry } from '../types/codex'
+import type {
+  CombatArtEntry,
+  PillAndHerbEntry,
+  PinnedNote,
+  PriceItem,
+  WeaponEntry,
+} from '../types/codex'
 
-type TreasureTab = 'prices' | 'pills' | 'artifacts' | 'nine' | 'sutras' | 'metals'
+type TreasureTab = 'prices' | 'pills' | 'artifacts' | 'arts' | 'nine' | 'sutras' | 'metals'
 
 interface TreasuresViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
@@ -38,6 +45,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
   const [priceCat, setPriceCat] = useState<'全部' | PriceItem['category']>('全部')
   const [pillCat, setPillCat] = useState<'全部' | PillAndHerbEntry['category']>('全部')
   const [weaponCat, setWeaponCat] = useState<'全部' | WeaponEntry['category']>('全部')
+  const [artCat, setArtCat] = useState<'全部' | CombatArtEntry['category']>('全部')
   const [kw, setKw] = useState('')
 
   // 源币物价与购买力计算器
@@ -152,12 +160,26 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
     )
   }, [q])
 
+  const filteredCombatArts = useMemo(() => {
+    return COMBAT_ARTS.filter((a) => {
+      if (artCat !== '全部' && a.category !== artCat) return false
+      if (!q) return true
+      return (
+        a.name.toLowerCase().includes(q) ||
+        a.creatorOrOrigin.toLowerCase().includes(q) ||
+        a.canonChapter.toLowerCase().includes(q) ||
+        a.effectAndScale.toLowerCase().includes(q) ||
+        a.howToObtain.toLowerCase().includes(q)
+      )
+    })
+  }, [artCat, q])
+
   return (
     <div>
       <header className="page-header">
-        <h1 className="page-title">丹药、灵药、法宝十阶与全时期源币物价宝库</h1>
+        <h1 className="page-title">丹药、法宝十阶、帝术杀阵与全时期源币物价宝库</h1>
         <p className="page-subtitle">
-          全面补全写作刚需：内置<strong>实时源币换算器</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药进化液、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶重宝、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、法宝十阶、神话九秘与 {SUTRAS.length} 部古皇帝经。
+          全面补全写作刚需：内置<strong>实时源币换算器</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药奇果、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶法宝炼材、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、<strong>{COMBAT_ARTS.length} 项帝术/古印/古杀阵</strong>、神话九秘与 {SUTRAS.length} 部古皇帝经。
         </p>
       </header>
 
@@ -186,6 +208,14 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
           >
             <Sword size={15} />
             <span>法宝与帝兵 ({COMMON_ARTIFACTS.length + WEAPONS.length})</span>
+          </button>
+          <button
+            type="button"
+            className={`pill-btn ${tab === 'arts' ? 'active' : ''}`}
+            onClick={() => setTab('arts')}
+          >
+            <Flame size={15} />
+            <span>帝术与杀阵 ({COMBAT_ARTS.length})</span>
           </button>
           <button
             type="button"
@@ -656,6 +686,88 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                   <div className="kv-row">
                     <span className="kv-label">威能特点</span>
                     <span className="kv-val">{wp.features}</span>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'arts' && (
+        <div>
+          <div className="toolbar-row" style={{ marginBottom: 14 }}>
+            <div className="pill-group">
+              {(
+                [
+                  '全部',
+                  '人族古印与拳术',
+                  '大帝禁忌帝术',
+                  '道佛圣术与皇术',
+                  '绝世古杀阵与源阵',
+                ] as const
+              ).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={`pill-btn ${artCat === c ? 'active' : ''}`}
+                  style={{ minHeight: 32, padding: '4px 10px', fontSize: 12 }}
+                  onClick={() => setArtCat(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <span className="tag tag-accent">
+              当前显示 {filteredCombatArts.length} / {COMBAT_ARTS.length} 项
+            </span>
+          </div>
+
+          <div className="grid-2">
+            {filteredCombatArts.map((ca) => {
+              const pinId = `ca-${ca.id}`
+              const pinned = isPinned(pinId)
+              return (
+                <article key={ca.id} className="card">
+                  <div className="card-header">
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <h3 className="card-title">{ca.name}</h3>
+                        <span className="tag tag-accent">{ca.category}</span>
+                      </div>
+                      <div className="card-meta">
+                        来源：{ca.creatorOrOrigin} · 章节：{ca.canonChapter}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`pin-btn ${pinned ? 'pinned' : ''}`}
+                      onClick={() =>
+                        onTogglePin({
+                          id: pinId,
+                          sourceModule: 'treasures',
+                          title: `秘术 · ${ca.name}`,
+                          subtitle: `${ca.category} · ${ca.creatorOrOrigin}`,
+                          snippet: `${ca.effectAndScale} 描写参考：${ca.writingCue}`,
+                        })
+                      }
+                    >
+                      <Pin size={13} />
+                    </button>
+                  </div>
+
+                  <div className="kv-row">
+                    <span className="kv-label">威能特点</span>
+                    <span className="kv-val">{ca.effectAndScale}</span>
+                  </div>
+                  <div className="kv-row">
+                    <span className="kv-label">同人获取</span>
+                    <span className="kv-val" style={{ color: 'var(--c-accent)' }}>
+                      {ca.howToObtain}
+                    </span>
+                  </div>
+                  <div className="quote-chip" style={{ marginTop: 10 }}>
+                    描写示范：{ca.writingCue}
                   </div>
                 </article>
               )

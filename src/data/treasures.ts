@@ -7,6 +7,7 @@ import type {
   SutraEntry,
 } from '../types/codex'
 
+export { COMBAT_ARTS } from './combatArts'
 export {
   COMMON_ARTIFACTS_FULL as COMMON_ARTIFACTS,
   IMMORTAL_MEDICINES_FULL as IMMORTAL_MEDICINES,
