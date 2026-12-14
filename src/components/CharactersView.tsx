@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { CHARACTERS } from '../data/characters'
 import { HEROINES } from '../data/heroines'
 import type { CharacterEntry, PinnedNote, RegionTag } from '../types/codex'
+import { ChapterLinkText } from './ChapterLinkText'
 
 const FACTION_TABS: ('全部' | CharacterEntry['faction'])[] = [
   '全部',
@@ -36,9 +37,10 @@ const REGION_FILTERS: ('全部' | RegionTag)[] = [
 interface CharactersViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
   isPinned: (id: string) => boolean
+  onOpenChapter: (seq: number, highlight?: string) => void
 }
 
-export function CharactersView({ onTogglePin, isPinned }: CharactersViewProps) {
+export function CharactersView({ onTogglePin, isPinned, onOpenChapter }: CharactersViewProps) {
   const [group, setGroup] = useState<'全部' | CharacterEntry['faction']>('全部')
   const [regionFilter, setRegionFilter] = useState<'全部' | RegionTag>('全部')
   const [kw, setKw] = useState('')
@@ -137,7 +139,12 @@ export function CharactersView({ onTogglePin, isPinned }: CharactersViewProps) {
                       <span className="tag">{ch.region}</span>
                     </div>
                     <div className="card-meta">
-                      别号：{ch.aliases} · 初登场：{ch.firstAppear}
+                      别号：{ch.aliases} · 初登场：
+                      <ChapterLinkText
+                        text={ch.firstAppear}
+                        highlight={ch.name.split(/[（(&/]/)[0].trim()}
+                        onOpenChapter={onOpenChapter}
+                      />
                     </div>
                   </div>
                   <button

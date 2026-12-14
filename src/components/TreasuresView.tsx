@@ -1,5 +1,6 @@
 import {
   BookMarked,
+  BookOpen,
   Calculator,
   Coins,
   Flame,
@@ -13,6 +14,7 @@ import {
 import { useMemo, useState } from 'react'
 import {
   ARTIFACT_TIERS,
+  CANON_TRANSACTIONS,
   COMBAT_ARTS,
   COMMON_ARTIFACTS,
   FIRE_LAYERS,
@@ -32,15 +34,17 @@ import type {
   PriceItem,
   WeaponEntry,
 } from '../types/codex'
+import { ChapterLinkText } from './ChapterLinkText'
 
 type TreasureTab = 'prices' | 'pills' | 'artifacts' | 'arts' | 'nine' | 'sutras' | 'metals'
 
 interface TreasuresViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
   isPinned: (id: string) => boolean
+  onOpenChapter: (seq: number, highlight?: string) => void
 }
 
-export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
+export function TreasuresView({ onTogglePin, isPinned, onOpenChapter }: TreasuresViewProps) {
   const [tab, setTab] = useState<TreasureTab>('prices')
   const [priceCat, setPriceCat] = useState<'全部' | PriceItem['category']>('全部')
   const [pillCat, setPillCat] = useState<'全部' | PillAndHerbEntry['category']>('全部')
@@ -48,16 +52,23 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
   const [artCat, setArtCat] = useState<'全部' | CombatArtEntry['category']>('全部')
   const [kw, setKw] = useState('')
 
-  // 源币物价与购买力计算器
+  // 源币物价与购买力计算器（含原著实证单位「方源」：1 方源 ≈ 3,300 斤纯净源）
   const [calcAmount, setCalcAmount] = useState('1')
-  const [calcUnit, setCalcUnit] = useState<'normal' | 'pure' | 'god'>('god')
+  const [calcUnit, setCalcUnit] = useState<'normal' | 'pure' | 'fang' | 'god'>('god')
 
   const calcResult = useMemo(() => {
     const raw = parseFloat(calcAmount)
     const num = Number.isFinite(raw) && raw >= 0 ? raw : 0
     const pure =
-      calcUnit === 'god' ? num * 100000 : calcUnit === 'pure' ? num : num / 10
+      calcUnit === 'god'
+        ? num * 100000
+        : calcUnit === 'fang'
+          ? num * 3300
+          : calcUnit === 'pure'
+            ? num
+            : num / 10
     const normal = pure * 10
+    const fang = pure / 3300
     const god = pure / 100000
 
     let tierDesc = '新手起步水平：够买几瓶百草液、基础灵器或在凡俗坊市吃喝无忧。'
@@ -78,10 +89,21 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
         '轮海巅峰 / 洞天核心级财力！可买玉蛇兰、赤血宝丹、高阶灵器或去圣城外围石坊小赌怡情。'
     }
 
-    return { pure, normal, god, tierDesc }
+    return { pure, normal, fang, god, tierDesc }
   }, [calcAmount, calcUnit])
 
   const q = kw.trim().toLowerCase()
+
+  const filteredTransactions = useMemo(() => {
+    if (!q) return CANON_TRANSACTIONS
+    return CANON_TRANSACTIONS.filter(
+      (t) =>
+        t.item.toLowerCase().includes(q) ||
+        t.priceText.toLowerCase().includes(q) ||
+        t.quote.toLowerCase().includes(q) ||
+        String(t.seq) === q,
+    )
+  }, [q])
 
   const filteredPrices = useMemo(() => {
     return MARKET_PRICES.filter((p) => {
@@ -179,7 +201,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
       <header className="page-header">
         <h1 className="page-title">丹药、法宝十阶、帝术杀阵与全时期源币物价宝库</h1>
         <p className="page-subtitle">
-          全面补全写作刚需：内置<strong>实时源币换算器</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药奇果、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶法宝炼材、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、<strong>{COMBAT_ARTS.length} 项帝术/古印/古杀阵</strong>、神话九秘与 {SUTRAS.length} 部古皇帝经。
+          全面补全写作刚需：内置<strong>实时源币换算器（含「1 方源 ≈ 3,300 斤纯净源」）</strong>、<strong>{CANON_TRANSACTIONS.length} 笔原著实价流水账</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药奇果、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶法宝炼材、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、<strong>{COMBAT_ARTS.length} 项帝术/古印/古杀阵</strong>、神话九秘与 {SUTRAS.length} 部古皇帝经。
         </p>
       </header>
 
@@ -261,7 +283,7 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Calculator size={18} color="var(--c-accent)" />
               <h2 className="card-title" style={{ fontSize: 17 }}>
-                北斗「源币」购买力换算器（原著铁律：1 斤神源 = 100,000 斤纯净源）
+                北斗「源币」购买力换算器（1 斤神源 = 10 万斤纯净源 · 1 方源 ≈ 3,300 斤纯净源）
               </h2>
             </div>
 
@@ -289,10 +311,13 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                   id="src-unit"
                   className="inline-input"
                   value={calcUnit}
-                  onChange={(e) => setCalcUnit(e.target.value as 'normal' | 'pure' | 'god')}
+                  onChange={(e) =>
+                    setCalcUnit(e.target.value as 'normal' | 'pure' | 'fang' | 'god')
+                  }
                 >
                   <option value="normal">普通源（斤）</option>
                   <option value="pure">纯净源（斤）</option>
+                  <option value="fang">方源（一方 ≈ 3300 斤）</option>
                   <option value="god">神源（斤）</option>
                 </select>
               </div>
@@ -317,9 +342,10 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                 </span>
               </div>
               <div className="kpi-item">
-                <span className="kpi-label">折合神源（战略封印至宝）</span>
+                <span className="kpi-label">折合方源 / 神源</span>
                 <span className="kpi-val mono" style={{ color: 'var(--c-jade)' }}>
-                  {calcResult.god.toLocaleString('zh-CN', { maximumFractionDigits: 5 })} 斤
+                  {calcResult.fang.toLocaleString('zh-CN', { maximumFractionDigits: 2 })} 方 ·{' '}
+                  {calcResult.god.toLocaleString('zh-CN', { maximumFractionDigits: 4 })} 斤神源
                 </span>
               </div>
             </div>
@@ -375,6 +401,46 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                       {row.priceGodSource}
                     </td>
                     <td style={{ color: 'var(--c-text-2)' }}>{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h2 className="section-heading">
+            <BookOpen size={19} color="var(--c-jade)" />
+            <span>
+              原著正文实证交易与悬赏流水账（当前 {filteredTransactions.length} / {CANON_TRANSACTIONS.length} 笔 · 点击章号直读原文）
+            </span>
+          </h2>
+          <div className="data-table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>精准章回</th>
+                  <th>交易 / 拍卖 / 悬赏事项</th>
+                  <th>原著实价</th>
+                  <th>原文依据摘录</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTransactions.map((tx) => (
+                  <tr key={`${tx.seq}-${tx.item}`}>
+                    <td>
+                      <button
+                        type="button"
+                        className="chapter-link-chip"
+                        onClick={() => onOpenChapter(tx.seq, tx.item.slice(0, 4))}
+                      >
+                        <BookOpen size={11} />
+                        <span>第 {tx.seq} 章</span>
+                      </button>
+                    </td>
+                    <td style={{ fontWeight: 600, color: 'var(--c-text)' }}>{tx.item}</td>
+                    <td className="mono" style={{ color: 'var(--c-accent)', fontWeight: 700 }}>
+                      {tx.priceText}
+                    </td>
+                    <td style={{ fontSize: 12, color: 'var(--c-text-2)' }}>{tx.quote}</td>
                   </tr>
                 ))}
               </tbody>
@@ -486,7 +552,13 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                   </div>
                   <div className="kv-row">
                     <span className="kv-label">获取途径</span>
-                    <span className="kv-val">{ph.whereToGet}</span>
+                    <span className="kv-val">
+                      <ChapterLinkText
+                        text={ph.whereToGet}
+                        highlight={ph.name.split(/[（(/]/)[0]}
+                        onOpenChapter={onOpenChapter}
+                      />
+                    </span>
                   </div>
                 </article>
               )
@@ -611,7 +683,13 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                   </div>
                   <div className="kv-row">
                     <span className="kv-label">原著出处</span>
-                    <span className="kv-val">{a.origin}</span>
+                    <span className="kv-val">
+                      <ChapterLinkText
+                        text={a.origin}
+                        highlight={a.name.split(/[（(/]/)[0]}
+                        onOpenChapter={onOpenChapter}
+                      />
+                    </span>
                   </div>
                   <div className="kv-row">
                     <span className="kv-label">功能威能</span>
@@ -736,7 +814,12 @@ export function TreasuresView({ onTogglePin, isPinned }: TreasuresViewProps) {
                         <span className="tag tag-accent">{ca.category}</span>
                       </div>
                       <div className="card-meta">
-                        来源：{ca.creatorOrOrigin} · 章节：{ca.canonChapter}
+                        来源：{ca.creatorOrOrigin} · 章节：
+                        <ChapterLinkText
+                          text={ca.canonChapter}
+                          highlight={ca.name.split(/[（(/]/)[0]}
+                          onOpenChapter={onOpenChapter}
+                        />
                       </div>
                     </div>
                     <button

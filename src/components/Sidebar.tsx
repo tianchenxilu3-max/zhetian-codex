@@ -1,4 +1,5 @@
 import {
+  BookMarked,
   BookOpen,
   Compass,
   GitBranch,
@@ -14,6 +15,7 @@ import {
   Users,
 } from 'lucide-react'
 import { CHAPTER_ARCS } from '../data/chapterIndex'
+import { CHAPTER_OUTLINES } from '../data/chapterOutlines'
 import { CHARACTERS } from '../data/characters'
 import {
   BUTTERFLY_CASES,
@@ -26,6 +28,7 @@ import { HEROINES } from '../data/heroines'
 import { TIMELINE_NODES } from '../data/timeline'
 import {
   ARTIFACT_TIERS,
+  CANON_TRANSACTIONS,
   COMBAT_ARTS,
   COMMON_ARTIFACTS,
   IMMORTAL_MEDICINES,
@@ -46,6 +49,7 @@ const GODVIEW_TOTAL =
 
 const TREASURE_TOTAL =
   MARKET_PRICES.length +
+  CANON_TRANSACTIONS.length +
   PILLS_AND_HERBS.length +
   IMMORTAL_MEDICINES.length +
   COMMON_ARTIFACTS.length +
@@ -82,7 +86,8 @@ const NAV_ITEMS: {
   icon: typeof GitBranch
 }[] = [
   { id: 'timeline', label: '双轨时间线', count: `${TIMELINE_NODES.length} 节点`, icon: GitBranch },
-  { id: 'godview', label: '遗憾截胡 & 章回', count: `${GODVIEW_TOTAL} 项`, icon: HeartHandshake },
+  { id: 'chapters', label: '全本细纲 & 原文', count: `${CHAPTER_OUTLINES.length} 章`, icon: BookMarked },
+  { id: 'godview', label: '遗憾截胡 & 赌石', count: `${GODVIEW_TOTAL} 项`, icon: HeartHandshake },
   { id: 'geography', label: '交互地图与势力', count: '双地图', icon: MapIcon },
   { id: 'treasures', label: '丹药法宝与秘术', count: `${TREASURE_TOTAL} 条`, icon: Sparkles },
   { id: 'heroines', label: '红颜后宫专库', count: `${HEROINES.length} 档女角`, icon: Heart },
@@ -137,7 +142,7 @@ export function Sidebar({
         </button>
 
         <nav className="nav-list" aria-label="资料模块">
-          <div className="nav-section-label">核心卷宗（8 大专题）</div>
+          <div className="nav-section-label">核心卷宗（9 大专题）</div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const isActive = activeModule === item.id

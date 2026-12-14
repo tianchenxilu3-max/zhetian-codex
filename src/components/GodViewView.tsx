@@ -12,15 +12,17 @@ import { useMemo, useState } from 'react'
 import { CHAPTER_ARCS } from '../data/chapterIndex'
 import { REGRET_FIXES, SNATCH_LOOTS, STONE_GAMBLING_RECORDS } from '../data/godView'
 import type { PinnedNote, RegretFixEntry, SnatchLootEntry } from '../types/codex'
+import { ChapterLinkText } from './ChapterLinkText'
 
 type GodViewTab = 'regrets' | 'loots' | 'gambling' | 'chapters'
 
 interface GodViewViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
   isPinned: (id: string) => boolean
+  onOpenChapter: (seq: number, highlight?: string) => void
 }
 
-export function GodViewView({ onTogglePin, isPinned }: GodViewViewProps) {
+export function GodViewView({ onTogglePin, isPinned, onOpenChapter }: GodViewViewProps) {
   const [tab, setTab] = useState<GodViewTab>('regrets')
   const [regretCat, setRegretCat] = useState<'全部' | RegretFixEntry['category']>('全部')
   const [conflictFilter, setConflictFilter] = useState<
@@ -193,7 +195,12 @@ export function GodViewView({ onTogglePin, isPinned }: GodViewViewProps) {
                         <span className="tag">{r.location}</span>
                       </div>
                       <div className="card-meta">
-                        核心人物：{r.targetCharacters} · 原著章回：{r.canonChapter}
+                        核心人物：{r.targetCharacters} · 原著章回：
+                        <ChapterLinkText
+                          text={r.canonChapter}
+                          highlight={r.targetCharacters.split(/[（(&、]/)[0].trim()}
+                          onOpenChapter={onOpenChapter}
+                        />
                       </div>
                     </div>
                     <button
@@ -295,7 +302,13 @@ export function GodViewView({ onTogglePin, isPinned }: GodViewViewProps) {
                         <span className="tag">{l.location}</span>
                       </div>
                       <div className="card-meta mono">
-                        原著章回：{l.canonChapter} · 类型：{l.category}
+                        原著章回：
+                        <ChapterLinkText
+                          text={l.canonChapter}
+                          highlight={l.name.split(/[（(·]/)[0].trim()}
+                          onOpenChapter={onOpenChapter}
+                        />{' '}
+                        · 类型：{l.category}
                       </div>
                     </div>
                     <button
@@ -367,7 +380,11 @@ export function GodViewView({ onTogglePin, isPinned }: GodViewViewProps) {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <h3 className="card-title">{g.stoneGarden}</h3>
-                        <span className="tag tag-accent mono">{g.canonChapter}</span>
+                        <ChapterLinkText
+                          text={g.canonChapter}
+                          highlight={g.cutResult.slice(0, 4)}
+                          onOpenChapter={onOpenChapter}
+                        />
                       </div>
                       <div className="card-meta">原著归属：{g.canonWinner}</div>
                     </div>
@@ -470,7 +487,7 @@ export function GodViewView({ onTogglePin, isPinned }: GodViewViewProps) {
                       <ul style={{ margin: 0, paddingLeft: 16 }}>
                         {arc.exactAnchors.map((anc) => (
                           <li key={anc} style={{ marginBottom: 3 }}>
-                            {anc}
+                            <ChapterLinkText text={anc} onOpenChapter={onOpenChapter} />
                           </li>
                         ))}
                       </ul>

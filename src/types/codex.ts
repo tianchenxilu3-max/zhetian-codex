@@ -1,5 +1,6 @@
 export type ModuleId =
   | 'timeline'
+  | 'chapters'
   | 'godview'
   | 'geography'
   | 'cultivation'
@@ -461,4 +462,33 @@ export interface CombatArtEntry {
   effectAndScale: string
   howToObtain: string
   writingCue: string
+}
+
+export interface ChapterOutlineItem {
+  /** 1..1824 连续标准序号 */
+  seq: number
+  /** 原著《遮天.txt》分隔块精确索引，用于纯本机零错位秒开原文 */
+  b: number
+  /** 原著清洗后精确章名 */
+  t: string
+  /** 地域 */
+  r: RegionTag
+  /** 本章叶凡境界 */
+  lm: string
+  /** 45–85 字精炼章节细纲 */
+  s: string
+  /** 核心出场人物 */
+  c: string[]
+  /** 核心宝物/丹药/秘术/物价 */
+  i: string[]
+  /** 里程碑/红颜/赌石/破境/大战/意难平/宝物/物价等标签 */
+  g: string[]
+}
+
+export interface CanonTransactionRecord {
+  seq: number
+  chapterTitle: string
+  item: string
+  priceText: string
+  quote: string
 }

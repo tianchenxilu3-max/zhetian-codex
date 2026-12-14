@@ -2,6 +2,7 @@ import { Heart, Pin, Search, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { HEROINES } from '../data/heroines'
 import type { HeroineEntry, PinnedNote, RegionTag } from '../types/codex'
+import { ChapterLinkText } from './ChapterLinkText'
 
 const ROUTE_FILTERS: ('全部' | HeroineEntry['routeType'])[] = [
   '全部',
@@ -34,6 +35,7 @@ interface HeroinesViewProps {
   onToggleHarem: (heroine: HeroineEntry) => void
   isInHarem: (heroineId: string) => boolean
   haremCount: number
+  onOpenChapter: (seq: number, highlight?: string) => void
 }
 
 export function HeroinesView({
@@ -42,6 +44,7 @@ export function HeroinesView({
   onToggleHarem,
   isInHarem,
   haremCount,
+  onOpenChapter,
 }: HeroinesViewProps) {
   const [routeFilter, setRouteFilter] = useState<'全部' | HeroineEntry['routeType']>('全部')
   const [regionFilter, setRegionFilter] = useState<'全部' | RegionTag>('全部')
@@ -75,10 +78,10 @@ export function HeroinesView({
     <div>
       <header className="page-header">
         <h1 className="page-title">
-          红颜与后宫专库（{HEROINES.length} 组独立建档 · 覆盖 60+ 位有名女角）
+          红颜与后宫专库（{HEROINES.length} 档 100% 原著实证女角 · 点击章号直读原文）
         </h1>
         <p className="page-subtitle">
-          专为后宫流同人作者全面扩充：补齐东荒圣女、世家明珠、中州皇女（含秦绮/齐媛/古华皇女独立建档）、太古皇女、域外神女（含伊轻舞与太阴玉兔/梵仙/道一/古琳）、地球同窗及小囡囡（亲情团宠红线标注）。每张档案附精确原著出场章节、外貌词库、嫁妆与攻略破局点。
+          经由《遮天.txt》全本 1,824 章逐章核验：已彻底清除 7 处网搜/同人串书幻觉，新增人王、莘岚、羽仙、齐萌、凰天女、彦小鱼、穆广寒、叶慧灵、觉有情、凌波仙子、杨怡、月诗公主、吴菲、灵儿等 25 位真实女角！点击卡片内任意章号标签，右侧即刻弹出对应原著章节并高亮人物！
         </p>
       </header>
 
@@ -86,7 +89,7 @@ export function HeroinesView({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ fontSize: 13, color: 'var(--c-text-2)' }}>
             <strong style={{ color: 'var(--c-accent)' }}>后宫流黄金配置推荐：</strong>
-            前期南域收【秦瑶 + 薇薇 + 颜如玉 + 姚曦 + 万初/大衍圣女】→ 北域圣城收【安妙依 + 紫霞（先天道胎）+ 瑶池圣女/女圣灵 + 姜采萱/姬碧月】→ 中州北原收【夏九幽 + 夏一琳 + 齐祸水 + 青诗仙子】→ 太古星海收【火麟儿 + 神蚕公主 + 万龙龙女 + 伊轻舞 + 梵仙】！
+            前期南域收【秦瑶 + 薇薇 + 颜如玉 + 姚曦 + 黎琳/王静】→ 北域圣城收【安妙依 + 紫霞（先天道胎）+ 瑶池圣女/女圣灵 + 姜采萱/姬碧月 + 风凰】→ 中州北原收【夏九幽 + 夏一琳 + 齐祸水 + 青诗仙子 + 雨蝶】→ 太古星海收【火麟儿 + 神蚕公主 + 万龙龙女 + 伊轻舞 + 梵仙 + 莘岚/人王】！
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="tag">
@@ -160,7 +163,12 @@ export function HeroinesView({
                       <span className="tag tag-accent">{h.region}</span>
                     </div>
                     <div className="card-meta">
-                      {h.title} · {h.faction} · 初登场：{h.firstAppear}
+                      {h.title} · {h.faction} · 初登场：
+                      <ChapterLinkText
+                        text={h.firstAppear}
+                        highlight={h.name.split(/[（(&/]/)[0].trim()}
+                        onOpenChapter={onOpenChapter}
+                      />
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>

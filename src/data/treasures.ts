@@ -7,6 +7,7 @@ import type {
   SutraEntry,
 } from '../types/codex'
 
+export { CANON_TRANSACTIONS } from './canonTransactions'
 export { COMBAT_ARTS } from './combatArts'
 export {
   COMMON_ARTIFACTS_FULL as COMMON_ARTIFACTS,
@@ -204,7 +205,7 @@ export const SUTRAS: SutraEntry[] = [
     id: 'sutra-yuantianshu',
     name: '《源天书》',
     creator: '初代源天师',
-    ownerFaction: '北域源天师一脉（张五爷、紫山张林遗留）',
+    ownerFaction: '北域源天师一脉（张五爷、紫山张继业遗留）',
     bestRealm: '辅助奇书 · 寻龙点穴、切石赌源、改天换地大阵',
     specialty: '识破太古龙脉、精准切出神源仙珍、借天地山川大势布绝杀源阵。',
     riskOrLimit: '源天师晚年必遭地府「源神、源鬼」红毛诅咒，需中后期靠强横实力清算地府化解！',

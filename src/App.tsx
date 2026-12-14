@@ -1,5 +1,7 @@
-import { Menu, NotebookPen, Search } from 'lucide-react'
+import { BookOpen, Menu, NotebookPen, Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChapterOutlinesView } from './components/ChapterOutlinesView'
+import { ChapterReaderDrawer } from './components/ChapterReaderDrawer'
 import { CharactersView } from './components/CharactersView'
 import { CultivationView } from './components/CultivationView'
 import { FanficGuideView } from './components/FanficGuideView'
@@ -11,7 +13,9 @@ import { Sidebar } from './components/Sidebar'
 import { TimelineView } from './components/TimelineView'
 import { TreasuresView } from './components/TreasuresView'
 import { WriterDrawer } from './components/WriterDrawer'
+import { CHAPTER_OUTLINES } from './data/chapterOutlines'
 import { TIMELINE_NODES } from './data/timeline'
+import { getLocalNovelMeta, type LocalNovelMeta } from './lib/novelReader'
 import {
   loadInitialTheme,
   loadWriterState,
@@ -33,6 +37,22 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [writerState, setWriterState] = useState<WriterProjectState>(loadWriterState)
+  const [novelMeta, setNovelMeta] = useState<LocalNovelMeta | null>(null)
+  const [readerTarget, setReaderTarget] = useState<{ seq: number; highlight?: string } | null>(null)
+
+  useEffect(() => {
+    getLocalNovelMeta().then((m) => setNovelMeta(m))
+  }, [])
+
+  const handleOpenChapter = useCallback((seq: number, highlight?: string) => {
+    const clamped = Math.max(1, Math.min(CHAPTER_OUTLINES.length, seq))
+    setReaderTarget({ seq: clamped, highlight })
+  }, [])
+
+  const activeReaderChapter = useMemo(() => {
+    if (!readerTarget) return null
+    return CHAPTER_OUTLINES.find((c) => c.seq === readerTarget.seq) ?? CHAPTER_OUTLINES[0]
+  }, [readerTarget])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -117,6 +137,14 @@ export function App() {
   }, [])
 
   const handleSelectSearchHit = useCallback((hit: SearchHit) => {
+    if (hit.module === 'chapters' && hit.targetItemId) {
+      const seq = Number.parseInt(hit.targetItemId, 10)
+      if (Number.isFinite(seq)) {
+        setActiveModule('chapters')
+        setReaderTarget({ seq })
+        return
+      }
+    }
     setActiveModule(hit.module)
     if (hit.module === 'timeline' && hit.targetItemId) {
       window.setTimeout(() => {
@@ -174,6 +202,17 @@ export function App() {
           </div>
 
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => handleOpenChapter(readerTarget?.seq ?? 1)}
+              title="关联并离线阅读你本机的《遮天.txt》（纯本地零上传）"
+            >
+              <BookOpen size={16} color={novelMeta ? 'var(--c-jade)' : 'var(--c-accent)'} />
+              <span className="btn-label">
+                {novelMeta ? '本机原文已连' : '关联原著TXT'}
+              </span>
+            </button>
             <button type="button" className="icon-btn" onClick={() => setSearchOpen(true)}>
               <Search size={16} />
               <span className="btn-label">全局检索</span>
@@ -199,14 +238,31 @@ export function App() {
               initialRegion={writerState.originRegion}
             />
           )}
+          {activeModule === 'chapters' && (
+            <ChapterOutlinesView
+              novelMeta={novelMeta}
+              onNovelMetaChange={setNovelMeta}
+              onOpenChapter={handleOpenChapter}
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+            />
+          )}
           {activeModule === 'godview' && (
-            <GodViewView onTogglePin={handleTogglePin} isPinned={isPinned} />
+            <GodViewView
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+              onOpenChapter={handleOpenChapter}
+            />
           )}
           {activeModule === 'geography' && (
             <GeographyView onTogglePin={handleTogglePin} isPinned={isPinned} />
           )}
           {activeModule === 'treasures' && (
-            <TreasuresView onTogglePin={handleTogglePin} isPinned={isPinned} />
+            <TreasuresView
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+              onOpenChapter={handleOpenChapter}
+            />
           )}
           {activeModule === 'heroines' && (
             <HeroinesView
@@ -215,10 +271,15 @@ export function App() {
               onToggleHarem={handleToggleHarem}
               isInHarem={isInHarem}
               haremCount={writerState.haremRoster.length}
+              onOpenChapter={handleOpenChapter}
             />
           )}
           {activeModule === 'characters' && (
-            <CharactersView onTogglePin={handleTogglePin} isPinned={isPinned} />
+            <CharactersView
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+              onOpenChapter={handleOpenChapter}
+            />
           )}
           {activeModule === 'cultivation' && (
             <CultivationView onTogglePin={handleTogglePin} isPinned={isPinned} />
@@ -241,6 +302,19 @@ export function App() {
         state={writerState}
         onChangeState={setWriterState}
         onJumpToTimeline={handleJumpToTimeline}
+      />
+
+      <ChapterReaderDrawer
+        open={readerTarget !== null}
+        chapter={activeReaderChapter}
+        totalChapters={CHAPTER_OUTLINES.length}
+        novelMeta={novelMeta}
+        initialHighlight={readerTarget?.highlight}
+        onNovelMetaChange={setNovelMeta}
+        onNavigateSeq={(seq) => setReaderTarget({ seq })}
+        onClose={() => setReaderTarget(null)}
+        onTogglePin={handleTogglePin}
+        isPinned={isPinned}
       />
     </div>
   )

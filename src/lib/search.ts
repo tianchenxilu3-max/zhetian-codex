@@ -1,4 +1,5 @@
 import { CHAPTER_ARCS } from '../data/chapterIndex'
+import { CHAPTER_OUTLINES } from '../data/chapterOutlines'
 import { CHARACTERS } from '../data/characters'
 import { PHYSIQUES, REALM_STAGES, WORLD_MECHANICS } from '../data/cultivation'
 import {
@@ -14,6 +15,7 @@ import { BEIDOU_LANDMARKS, STAR_MAP_NODES } from '../data/maps'
 import { TIMELINE_NODES } from '../data/timeline'
 import {
   ARTIFACT_TIERS,
+  CANON_TRANSACTIONS,
   COMBAT_ARTS,
   COMMON_ARTIFACTS,
   IMMORTAL_MEDICINES,
@@ -299,6 +301,26 @@ const ALL_HITS: SearchHit[] = [
     subtitle: p.category,
     snippet: `${p.whyReadersHate} ${p.betterApproach}`,
     tags: ['排雷', '后宫', p.category],
+  })),
+  ...CANON_TRANSACTIONS.map((tx, idx) => ({
+    id: `tx-${idx}`,
+    module: 'chapters' as const,
+    moduleLabel: '原著实价',
+    title: `${tx.item}（${tx.priceText}）`,
+    subtitle: `第 ${tx.seq} 章 ${tx.chapterTitle} · 点击直读原文`,
+    snippet: tx.quote,
+    tags: ['物价', '原著交易', `第${tx.seq}章`],
+    targetItemId: String(tx.seq),
+  })),
+  ...CHAPTER_OUTLINES.map((ch) => ({
+    id: `chp-${ch.seq}`,
+    module: 'chapters' as const,
+    moduleLabel: `第${ch.seq}章细纲`,
+    title: `第 ${ch.seq} 章 ${ch.t}`,
+    subtitle: `${ch.r} · ${ch.lm} · 点击直读本机原文`,
+    snippet: `${ch.s} 人物：${ch.c.join('、')} 物品：${ch.i.join('、')}`,
+    tags: [ch.r, ...ch.g, `第${ch.seq}章`, String(ch.seq)],
+    targetItemId: String(ch.seq),
   })),
 ]
 
