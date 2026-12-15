@@ -4,6 +4,7 @@ import { ChapterOutlinesView } from './components/ChapterOutlinesView'
 import { ChapterReaderDrawer } from './components/ChapterReaderDrawer'
 import { CharactersView } from './components/CharactersView'
 import { CultivationView } from './components/CultivationView'
+import { ExpansionWorkshopView } from './components/ExpansionWorkshopView'
 import { FanficGuideView } from './components/FanficGuideView'
 import { GeographyView } from './components/GeographyView'
 import { GodViewView } from './components/GodViewView'
@@ -23,6 +24,7 @@ import {
   saveWriterState,
 } from './lib/storage'
 import type {
+  ExpansionTabId,
   HeroineEntry,
   ModuleId,
   PinnedNote,
@@ -32,6 +34,7 @@ import type {
 
 export function App() {
   const [activeModule, setActiveModule] = useState<ModuleId>('timeline')
+  const [expansionTab, setExpansionTab] = useState<ExpansionTabId>('tribulation')
   const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme)
   const [searchOpen, setSearchOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -136,6 +139,12 @@ export function App() {
     }, 60)
   }, [])
 
+  const handleOpenExpansion = useCallback((tab: ExpansionTabId) => {
+    setExpansionTab(tab)
+    setActiveModule('expansion')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
   const handleSelectSearchHit = useCallback((hit: SearchHit) => {
     if (hit.module === 'chapters' && hit.targetItemId) {
       const seq = Number.parseInt(hit.targetItemId, 10)
@@ -144,6 +153,13 @@ export function App() {
         setReaderTarget({ seq })
         return
       }
+    }
+    if (hit.module === 'expansion' && hit.targetItemId) {
+      const tab = hit.targetItemId as ExpansionTabId
+      setExpansionTab(tab)
+      setActiveModule('expansion')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
     }
     setActiveModule(hit.module)
     if (hit.module === 'timeline' && hit.targetItemId) {
@@ -254,6 +270,15 @@ export function App() {
               onOpenChapter={handleOpenChapter}
             />
           )}
+          {activeModule === 'expansion' && (
+            <ExpansionWorkshopView
+              activeTab={expansionTab}
+              onChangeTab={setExpansionTab}
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+              onOpenChapter={handleOpenChapter}
+            />
+          )}
           {activeModule === 'geography' && (
             <GeographyView onTogglePin={handleTogglePin} isPinned={isPinned} />
           )}
@@ -262,6 +287,7 @@ export function App() {
               onTogglePin={handleTogglePin}
               isPinned={isPinned}
               onOpenChapter={handleOpenChapter}
+              onOpenExpansion={handleOpenExpansion}
             />
           )}
           {activeModule === 'heroines' && (
@@ -282,7 +308,11 @@ export function App() {
             />
           )}
           {activeModule === 'cultivation' && (
-            <CultivationView onTogglePin={handleTogglePin} isPinned={isPinned} />
+            <CultivationView
+              onTogglePin={handleTogglePin}
+              isPinned={isPinned}
+              onOpenExpansion={handleOpenExpansion}
+            />
           )}
           {activeModule === 'guide' && (
             <FanficGuideView onTogglePin={handleTogglePin} isPinned={isPinned} />

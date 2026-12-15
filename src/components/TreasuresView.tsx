@@ -29,6 +29,7 @@ import {
 } from '../data/treasures'
 import type {
   CombatArtEntry,
+  ExpansionTabId,
   PillAndHerbEntry,
   PinnedNote,
   PriceItem,
@@ -42,9 +43,15 @@ interface TreasuresViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
   isPinned: (id: string) => boolean
   onOpenChapter: (seq: number, highlight?: string) => void
+  onOpenExpansion?: (tab: ExpansionTabId) => void
 }
 
-export function TreasuresView({ onTogglePin, isPinned, onOpenChapter }: TreasuresViewProps) {
+export function TreasuresView({
+  onTogglePin,
+  isPinned,
+  onOpenChapter,
+  onOpenExpansion,
+}: TreasuresViewProps) {
   const [tab, setTab] = useState<TreasureTab>('prices')
   const [priceCat, setPriceCat] = useState<'全部' | PriceItem['category']>('全部')
   const [pillCat, setPillCat] = useState<'全部' | PillAndHerbEntry['category']>('全部')
@@ -204,6 +211,41 @@ export function TreasuresView({ onTogglePin, isPinned, onOpenChapter }: Treasure
           全面补全写作刚需：内置<strong>实时源币换算器（含「1 方源 ≈ 3,300 斤纯净源」）</strong>、<strong>{CANON_TRANSACTIONS.length} 笔原著实价流水账</strong>、{MARKET_PRICES.length} 项明码物价、{PILLS_AND_HERBS.length} 组丹药灵药奇果、{IMMORTAL_MEDICINES.length} 株完整不死神药、{COMMON_ARTIFACTS.length} 件日常/中阶法宝炼材、{WEAPONS.length} 件极道帝兵/古皇兵/仙器、<strong>{COMBAT_ARTS.length} 项帝术/古印/古杀阵</strong>、神话九秘与 {SUTRAS.length} 部古皇帝经。
         </p>
       </header>
+
+      {onOpenExpansion && (
+        <div className="workshop-cta-banner">
+          <div style={{ fontSize: 13.5, color: 'var(--c-text-2)' }}>
+            <strong style={{ color: 'var(--c-accent)' }}>v6.0 二创深度扩写：</strong>
+            原著一笔带过的古皇帝经/秘术没写修法？写挖矿赌石没灵感？直达工坊获取可直接落笔的深度设定！
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="primary-btn"
+              style={{ flex: 'none', minHeight: 34, padding: '0 14px', fontSize: 12.5 }}
+              onClick={() => onOpenExpansion('sutras')}
+            >
+              22 部帝经/秘术落笔手册
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5 }}
+              onClick={() => onOpenExpansion('mining')}
+            >
+              源矿挖矿与赌石盲盒 →
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5 }}
+              onClick={() => onOpenExpansion('lore')}
+            >
+              物品扩写与 12 条隐藏支线 →
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="toolbar-row">
         <div className="pill-group" role="tablist">

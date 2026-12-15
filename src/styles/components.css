@@ -113,6 +113,7 @@
   border-radius: var(--r-md);
   padding: var(--s-5);
   box-shadow: var(--sh-1);
+  min-width: 0;
 }
 
 .card-header {
@@ -121,6 +122,10 @@
   justify-content: space-between;
   gap: var(--s-3);
   margin-bottom: var(--s-3);
+}
+
+.card-header > div {
+  min-width: 0;
 }
 
 .card-title {
@@ -147,7 +152,9 @@
   background: var(--c-surface-2);
   border: 1px solid var(--c-border);
   color: var(--c-text-2);
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .tag-accent {
@@ -625,6 +632,8 @@
 
 .kv-val {
   color: var(--c-text-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .quote-chip {
@@ -1247,4 +1256,100 @@
   .snapshot-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== 10. v6.0 同人二创扩展工坊（渡劫推演器 / 挖矿盲盒 / 扩写区块） ===== */
+.workshop-cta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-5);
+  background: var(--c-accent-soft);
+  border: 1px solid var(--c-accent-border);
+  border-radius: var(--r-md);
+}
+
+.simulator-panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-accent-border);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  margin-bottom: var(--s-6);
+  box-shadow: var(--sh-1);
+}
+
+.simulator-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.simulator-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.simulator-step-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-text-2);
+  margin-bottom: 8px;
+}
+
+.simulator-output {
+  padding-top: var(--s-4);
+}
+
+.simulator-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.sim-box {
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--s-4);
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--c-text-2);
+}
+
+.sim-box p {
+  margin: 0;
+}
+
+.sim-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-accent);
+  margin-bottom: 6px;
+}
+
+.exp-block {
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-surface-2);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--r-sm);
+}
+
+.exp-block-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-accent);
+  margin-bottom: 6px;
 }

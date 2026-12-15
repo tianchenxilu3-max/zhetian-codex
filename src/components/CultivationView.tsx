@@ -6,7 +6,7 @@ import {
   REALM_STAGES,
   WORLD_MECHANICS,
 } from '../data/cultivation'
-import type { PhysiqueEntry, PinnedNote } from '../types/codex'
+import type { ExpansionTabId, PhysiqueEntry, PinnedNote } from '../types/codex'
 
 const PHY_CATEGORIES: ('全部' | PhysiqueEntry['category'])[] = [
   '全部',
@@ -19,9 +19,14 @@ const PHY_CATEGORIES: ('全部' | PhysiqueEntry['category'])[] = [
 interface CultivationViewProps {
   onTogglePin: (note: Omit<PinnedNote, 'pinnedAt'>) => void
   isPinned: (id: string) => boolean
+  onOpenExpansion?: (tab: ExpansionTabId) => void
 }
 
-export function CultivationView({ onTogglePin, isPinned }: CultivationViewProps) {
+export function CultivationView({
+  onTogglePin,
+  isPinned,
+  onOpenExpansion,
+}: CultivationViewProps) {
   const [selectedRealmId, setSelectedRealmId] = useState(REALM_STAGES[0]?.id ?? '')
   const [phyFilter, setPhyFilter] = useState<'全部' | PhysiqueEntry['category']>('全部')
   const [mechId, setMechId] = useState(WORLD_MECHANICS[0]?.id ?? '')
@@ -49,6 +54,33 @@ export function CultivationView({ onTogglePin, isPinned }: CultivationViewProps)
           全面覆盖人体五大秘境 13 阶梯、时代战力天花板、体质异象，并补齐写作高频卡壳的<strong>「八禁/神禁」「天劫人形闪电」「活出第二世 6 种方法」「源术赌石术语」「域门交通」「门派职级与称谓」</strong>！
         </p>
       </header>
+
+      {onOpenExpansion && (
+        <div className="workshop-cta-banner">
+          <div style={{ fontSize: 13.5, color: 'var(--c-text-2)' }}>
+            <strong style={{ color: 'var(--c-accent)' }}>v6.0 二创深度工具：</strong>
+            需要直接按境界与八禁/神禁自动推演<strong>渡劫雷海/帝兵虚影/少年大帝</strong>，或查阅 <strong>18 种留白体质深度异象扩写</strong>？
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="primary-btn"
+              style={{ flex: 'none', minHeight: 34, padding: '0 14px', fontSize: 12.5 }}
+              onClick={() => onOpenExpansion('tribulation')}
+            >
+              打开渡劫情景推演器 (54 组合)
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5 }}
+              onClick={() => onOpenExpansion('physiques')}
+            >
+              18 种体质深扩库 →
+            </button>
+          </div>
+        </div>
+      )}
 
       <h2 className="section-heading">
         <Layers size={20} color="var(--c-accent)" />

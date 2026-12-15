@@ -2,6 +2,7 @@ export type ModuleId =
   | 'timeline'
   | 'chapters'
   | 'godview'
+  | 'expansion'
   | 'geography'
   | 'cultivation'
   | 'treasures'
@@ -491,4 +492,161 @@ export interface CanonTransactionRecord {
   item: string
   priceText: string
   quote: string
+}
+
+// ==================== v6.0 同人二创扩展引擎 ====================
+
+export type ExpansionTabId = 'tribulation' | 'sutras' | 'physiques' | 'mining' | 'lore'
+
+export type TalentTierId =
+  | 'ordinary'
+  | 'elite'
+  | 'king-body'
+  | 'eight-forbidden'
+  | 'god-forbidden'
+  | 'taboo-physique'
+
+export type TribulationRealmId =
+  | 'lunhai-daogong'
+  | 'siji'
+  | 'hualong'
+  | 'xiantai-1-2'
+  | 'zhandao'
+  | 'saint'
+  | 'saint-king'
+  | 'great-saint'
+  | 'quasi-emperor'
+
+export interface TalentTierInfo {
+  id: TalentTierId
+  name: string
+  shortLabel: string
+  forbiddenSpan: string
+  combatDesc: string
+  canonExamples: string
+  canonAnchor: string
+  tribulationModifier: string
+  fanficClarification: string
+}
+
+export interface TribulationRealmInfo {
+  id: TribulationRealmId
+  name: string
+  shortLabel: string
+  canonTriggerRule: string
+  canonAnchor: string
+  baseMortality: string
+}
+
+export interface TribulationBlueprint {
+  realmName: string
+  talentName: string
+  severityBadge: string
+  severityTone: 'jade' | 'accent' | 'danger'
+  willTrigger: boolean
+  canonAnchor: string
+  cloudScaleAndVisuals: string
+  waves: string[]
+  imperialWeaponEchoes: string
+  youngEmperors: string
+  lootAndRewards: string
+  borrowTribulationTactic: string
+  sampleProse: string
+  antiCollapseTip: string
+}
+
+export interface CanonTribulationBenchmark {
+  id: string
+  title: string
+  canonChapter: string
+  realm: string
+  talentLevel: string
+  phenomena: string
+  outcomeAndUse: string
+}
+
+export interface ExpandedSutraEntry {
+  id: string
+  name: string
+  category: '人族古皇帝经' | '太古皇经与天功' | '一笔带过绝世秘术'
+  origin: string
+  canonAnchor: string
+  canonRawInfo: string
+  expandedMechanics: string[]
+  visualImagery: string
+  drawbackOrCost: string
+  bestBuildAndRoute: string
+}
+
+export interface ExpandedPhysiqueEntry {
+  id: string
+  name: string
+  category: '至强帝姿体质' | '特殊神王与仙灵体质' | '太古血脉与圣灵' | '凡体与灵体扩写'
+  canonAnchor: string
+  canonRawInfo: string
+  signatureVisions: string[]
+  awakeningStages: string
+  curseOrWeakness: string
+  bestSutraAndHaremSynergy: string
+}
+
+export interface SourceVeinPattern {
+  id: string
+  name: string
+  grade: '基础龙脉' | '绝世神脉' | '大凶死地' | '源术秘法'
+  canonAnchor: string
+  terrainSigns: string
+  expandedMechanics: string
+  typicalFinds: string
+  riskAndCounter: string
+}
+
+export interface MiningTreasureCategory {
+  id: string
+  name: string
+  group: '奇源与神液' | '封存古药与奇虫' | '古器经文与石胎' | '大凶与反杀陷阱'
+  rarity: '常见' | '稀有' | '惊世' | '绝命大凶'
+  canonAnchor: string
+  appearanceCue: string
+  expandedLoreAndUse: string
+  priceOrValue: string
+  sceneHook: string
+}
+
+export interface GeneratedMiningScenario {
+  tierLabel: string
+  outcomeLabel: string
+  stoneName: string
+  costEstimate: string
+  trueValue: string
+  outerAppearance: string
+  sourceEyeSign: string
+  cuttingProcess: string
+  revealVision: string
+  itemDetail: string
+  crowdReaction: string
+  nextPlotHook: string
+  canonAnchor: string
+}
+
+export interface ExpandedItemLoreEntry {
+  id: string
+  name: string
+  category: '仙金与炼器扩写' | '炼丹与灵药扩写' | '阵纹与空间宝物' | '科技修仙与奇物'
+  canonAnchor: string
+  canonGap: string
+  expandedDetail: string
+  sceneWritingCue: string
+}
+
+export interface HiddenSideQuestEntry {
+  id: string
+  title: string
+  region: RegionTag
+  recommendedStage: string
+  canonAnchor: string
+  canonGap: string
+  expandedPlotArc: string[]
+  snatchableRewards: string
+  haremAndFactionImpact: string
 }
